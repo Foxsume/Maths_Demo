@@ -26,6 +26,7 @@ public class PerlinNoise : MonoBehaviour
         Mesh mesh = new Mesh();
 
         Vector3[] vertices = new Vector3[(width + 1) * (depth + 1)];
+        Vector2[] uvs = new Vector2[(width + 1) * (depth + 1)];
         int[] triangles = new int[width * depth * 6];
 
         // Generate vertices
@@ -35,7 +36,16 @@ public class PerlinNoise : MonoBehaviour
             for (int x = 0; x <= width; x++)
             {
                 float y = CalculateHeight(x, z);
-                vertices[v++] = new Vector3(x, y, z);
+
+                vertices[v] = new Vector3(x, y, z);
+
+                // UV coordinates
+                uvs[v] = new Vector2(
+                    (float)x / width,
+                    (float)z / depth
+                );
+
+                v++;
             }
         }
 
@@ -62,6 +72,7 @@ public class PerlinNoise : MonoBehaviour
 
         mesh.vertices = vertices;
         mesh.triangles = triangles;
+        mesh.uv = uvs;
         mesh.RecalculateNormals();
 
         GetComponent<MeshFilter>().mesh = mesh;

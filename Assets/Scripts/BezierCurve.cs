@@ -84,6 +84,8 @@ public class BezierCurve : MonoBehaviour
         sampledPoints = GenerateCurvePoints();
         List<Vector3> curvePoints = sampledPoints;
 
+        float totalDistance = 0f;
+
         for (int i = 0; i < curvePoints.Count; i++)
         {
             Vector3 center = curvePoints[i];
@@ -100,14 +102,23 @@ public class BezierCurve : MonoBehaviour
             Vector3 leftPos = center - left * roadWidth * 0.5f;
             Vector3 rightPos = center + left * roadWidth * 0.5f;
 
-            // Snap BOTH vertices to terrain
             leftPos = SnapToTerrain(leftPos);
             rightPos = SnapToTerrain(rightPos);
 
             vertices.Add(leftPos);
             vertices.Add(rightPos);
 
-            float v = i / (float)curvePoints.Count;
+            if (i > 0)
+            {
+                totalDistance += Vector3.Distance(
+                    curvePoints[i - 1],
+                    curvePoints[i]
+                );
+            }
+
+            float uvScale = 0.2f;
+
+            float v = totalDistance * uvScale;
 
             uvs.Add(new Vector2(0, v));
             uvs.Add(new Vector2(1, v));
